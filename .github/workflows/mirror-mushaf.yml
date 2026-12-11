@@ -1,0 +1,26 @@
+name: Copy the Mushaf content (once)
+
+on:
+  push:
+    paths:
+      - '.mirror-requests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy mushaf-v1 from the owner's content repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R=${{ github.repository }}
+          if gh release view mushaf-v1 -R "$R" >/dev/null 2>&1; then echo "already here"; exit 0; fi
+          mkdir -p m
+          gh release download mushaf-v1 -R andoria43/andoria-adhan-content -D m --clobber
+          ls -la m
+          gh release create mushaf-v1 m/* -R "$R" --title "Mushaf content" \
+            --notes "Mushaf pages and texts used by Andoria Islamic Library." --latest=false
